@@ -1,0 +1,98 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
+import { AuthProvider, useAuth } from './context/AuthContext';
+
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
+import TicketList from './pages/TicketList';
+import TicketCreate from './pages/TicketCreate';
+import TicketDetail from './pages/TicketDetail';
+import UserManagement from './pages/admin/UserManagement';
+
+function PrivateRoute({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        Chargement...
+      </div>
+    );
+  }
+
+  return user ? children : <Navigate to="/login" />;
+}
+
+function AdminRoute({ children }) {
+  const { user, isAdmin } = useAuth();
+
+  return user && isAdmin() ? children : <Navigate to="/dashboard" />;
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+
+      <Route
+        path="/dashboard"
+        element={
+          <PrivateRoute>
+            <Dashboard />
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/tickets"
+        element={
+          <PrivateRoute>
+            <TicketList />
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/tickets/create"
+        element={
+          <PrivateRoute>
+            <TicketCreate />
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/tickets/:id"
+        element={
+          <PrivateRoute>
+            <TicketDetail />
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/admin/users"
+        element={
+          <AdminRoute>
+            <UserManagement />
+          </AdminRoute>
+        }
+      />
+
+      <Route path="/" element={<Navigate to="/dashboard" />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+        <Toaster position="top-right" />
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
